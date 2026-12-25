@@ -1,0 +1,8 @@
+const lightbox=document.querySelector('#lightbox');
+if(lightbox){document.querySelectorAll('[data-photo]').forEach(b=>b.addEventListener('click',()=>{lightbox.querySelector('img').src=b.dataset.photo;lightbox.querySelector('img').alt=b.dataset.caption;lightbox.querySelector('p').textContent=b.dataset.caption;lightbox.showModal()}));lightbox.querySelector('.close').addEventListener('click',()=>lightbox.close());lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.close()})}
+const brief=document.querySelector('#brief');
+if(brief){let requestId=crypto.randomUUID();const status=document.querySelector('#form-status'),submit=brief.querySelector('[type=submit]');
+brief.addEventListener('submit',async e=>{e.preventDefault();if(!brief.reportValidity())return;submit.disabled=true;status.textContent='Đang gửi yêu cầu…';const data=Object.fromEntries(new FormData(brief));data.requestId=requestId;
+try{const response=await fetch("https://script.google.com/macros/s/AKfycbw0KsDSqFJPuMMcBxuy2NCUDuqGl3PU54j0roX9XkFH3WCTHOCooxL3YnsLq0inElIB/exec",{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data),redirect:'follow'});const result=await response.json();if(!response.ok||!result.ok||!result.stored)throw Error(result.message||'Chưa xác nhận được yêu cầu.');status.textContent='Đã gửi yêu cầu thành công. Linhstay sẽ liên hệ theo thông tin bạn cung cấp.';brief.reset();requestId=crypto.randomUUID();}
+catch(error){status.textContent='Chưa xác nhận gửi thành công. '+(error.message==='Failed to fetch'?'Vui lòng thử lại hoặc liên hệ qua Zalo/email.':error.message);}
+finally{submit.disabled=false;}});}
